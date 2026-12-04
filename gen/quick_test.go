@@ -841,6 +841,14 @@ func (q *quickSuite) testJSONRoundTrip(t *testing.T, giveVal thriftType) {
 
 	require.NoError(t, got.UnmarshalJSON(bs), "failed to decode from %q", bs)
 	assert.Equal(t, got, give, "could not round-trip")
+
+	if bs[0] == '"' {
+		// An escaped name takes the json.Decoder path.
+		bs = []byte(fmt.Sprintf(`"\u%04x%s`, bs[1], bs[2:]))
+		got = q.newEmptyPtr().Interface().(json.Unmarshaler)
+		require.NoError(t, got.UnmarshalJSON(bs), "failed to decode from %q", bs)
+		assert.Equal(t, got, give, "could not round-trip")
+	}
 }
 
 // For types that support it (enums only at this time), tests that
