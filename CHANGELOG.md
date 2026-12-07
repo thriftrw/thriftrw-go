@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 - No changes yet.
 
+## [1.35.0] - 2026-12-03
+### Added
+- `compile`: `Module.GenerateThriftFile` writes a Thrift file for a `Module`.
+  `Module` now records the file's namespaces in `Namespaces`.
+- `plugin`: `goCase` built-in template function for `GoFileFromTemplate`,
+  which converts Thrift names to Go identifiers the same way thriftrw does.
+### Changed
+- Generated enum `UnmarshalJSON` decodes plain string values without a
+  `json.Decoder`, which makes it faster and allocate less.
+
 ## [1.34.0] - 2026-01-14
 ### Added
 - Added an option union-decode-relaxed which enables a flexible union decoding
@@ -455,7 +465,8 @@ this release.
 ### Added
 - Initial release.
 
-[Unreleased]: https://github.com/thriftrw/thriftrw-go/compare/v1.34.0...HEAD
+[Unreleased]: https://github.com/thriftrw/thriftrw-go/compare/v1.35.0...HEAD
+[1.35.0]: https://github.com/thriftrw/thriftrw-go/compare/v1.34.0...v1.35.0
 [1.34.0]: https://github.com/thriftrw/thriftrw-go/compare/v1.33.0...v1.34.0
 [1.33.0]: https://github.com/thriftrw/thriftrw-go/compare/v1.32.0...v1.33.0
 [1.32.0]: https://github.com/thriftrw/thriftrw-go/compare/v1.31.0...v1.32.0
