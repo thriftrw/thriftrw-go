@@ -128,6 +128,10 @@ func BenchmarkRoundTrip(b *testing.B) {
 			b.Run("Streaming Decode", func(b *testing.B) {
 				suite.BenchmarkStreamDecode(b, bb.give)
 			})
+
+			b.Run("Streaming Decode From Bytes", func(b *testing.B) {
+				suite.BenchmarkStreamDecodeFromBytes(b, bb.give)
+			})
 		})
 	}
 }
@@ -191,6 +195,20 @@ func (*benchSuite) BenchmarkStreamDecode(b *testing.B, give thriftType) {
 		r.Seek(0, 0)
 
 		reader := protocol.BinaryStreamer.Reader(r)
+		require.NoError(b, give.Decode(reader), "Decode")
+		require.NoError(b, reader.Close(), "Close StreamReader")
+	}
+}
+
+func (*benchSuite) BenchmarkStreamDecodeFromBytes(b *testing.B, give thriftType) {
+	var buff bytes.Buffer
+	w, err := give.ToWire()
+	require.NoError(b, err, "ToWire")
+	require.NoError(b, protocol.Binary.Encode(w, &buff), "Encode")
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		reader := binary.NewStreamReaderFromBytes(buff.Bytes())
 		require.NoError(b, give.Decode(reader), "Decode")
 		require.NoError(b, reader.Close(), "Close StreamReader")
 	}

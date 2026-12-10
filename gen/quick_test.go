@@ -800,12 +800,20 @@ func (q *quickSuite) testThriftRoundTripStreaming(t *testing.T, give, defaults t
 	}
 
 	got := reflect.New(gType).Interface().(thriftType)
+	gotFromBytes := reflect.New(gType).Interface().(thriftType)
+
+	b := buf.Bytes()
+	srb := binary.NewStreamReaderFromBytes(b)
+	require.NoError(t, gotFromBytes.Decode(srb), "failed to streaming decode from bytes %v", b)
+	require.NoError(t, srb.Close())
 
 	sr := binary.NewStreamReader(&buf)
 	require.NoError(t, got.Decode(sr), "failed to streaming decode from %v", buf)
 	require.NoError(t, sr.Close())
+	clear(b) // decoded values must not refer to b
 
 	assert.Equal(t, want, got)
+	assert.Equal(t, want, gotFromBytes)
 	if shouldCheckForMutation {
 		// assert that give has not been mutated to the want object during the ToWire call
 		assert.NotEqual(t, want, give)
